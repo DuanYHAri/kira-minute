@@ -217,8 +217,7 @@ function renderStreak(){
  const b=$("#checkinBtn");if(b){b.textContent=done?`✓ 今天已打卡 · 连续 ${n} 天`:"读完了，打个卡";b.classList.toggle("done",done)}
 }
 function renderUsage(){
- const hot=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5)%TIPS.length;
- $("#usageList").innerHTML=TIPS.map((t,i)=>`<div class="tip ${i===hot?"hot":""}"><b>${t[0]}</b>${i===hot?'<span class="badge">今日推荐</span>':""}<br>${t[1]}</div>`).join("");
+ $("#usageList").innerHTML=TIPS.map(t=>`<div class="tip"><b>${t[0]}</b><br>${t[1]}</div>`).join("");
 }
 renderRemain();renderStreak();renderUsage();
 
