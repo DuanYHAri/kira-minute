@@ -307,7 +307,7 @@ $("#copyBtn").onclick=async()=>{
 };
 $("#favBtn").onclick=()=>{
   if(!current)return;
-  if(toggleFav(current))chime();else pop(440);syncFavBtn();
+  if(toggleFav(current))chime();else pop(990);syncFavBtn();
 };
 function renderList(el,items,kind){
   el.innerHTML=items.length?items.map((d,i)=>{const on=isFav(d.at);return `<div class="item" data-i="${i}"><div><div class="tt">${esc(d.title||"Untitled")}</div>
@@ -332,31 +332,33 @@ function switchView(v){
   window.scrollTo(0,0);
 }
 
-// ---- 点击音效（Web Audio 合成，软糯 pop，无外部文件）----
+// ---- 点击音效（Web Audio 合成，明亮上扬泡泡 pop，无外部文件）----
 let audioCtx=null, soundOn=store.get("km_sound",true);
 function syncSoundBtn(){$("#soundBtn").textContent=soundOn?"🔔 音效开":"🔕 音效关"}
-function pop(freq=620,dur=0.09,gain=0.06){
+function pop(freq=1180,dur=0.11,gain=0.045){
   if(!soundOn)return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==="suspended")audioCtx.resume();
     const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type="sine";o.frequency.setValueAtTime(freq,t);
-    o.frequency.exponentialRampToValueAtTime(freq*0.55,t+dur);
+    // 上扬滑音：从 freq 快速升到约 1.6 倍，像泡泡冒出/iOS 轻点，明亮不低沉
+    o.type="sine";o.frequency.setValueAtTime(freq*0.72,t);
+    o.frequency.exponentialRampToValueAtTime(freq*1.55,t+dur*0.55);
+    o.frequency.exponentialRampToValueAtTime(freq*1.28,t+dur);
     g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(gain,t+0.012);
+    g.gain.exponentialRampToValueAtTime(gain,t+0.008);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
   }catch(e){}
 }
-function chime(){pop(880,0.12,0.05);setTimeout(()=>pop(1318,0.16,0.045),70)}
+function chime(){pop(1320,0.12,0.04);setTimeout(()=>pop(1760,0.15,0.038),65);setTimeout(()=>pop(2349,0.18,0.03),130)}
 syncSoundBtn();
-$("#soundBtn").onclick=e=>{e.stopPropagation();soundOn=!soundOn;store.set("km_sound",soundOn);syncSoundBtn();if(soundOn)pop(760)};
+$("#soundBtn").onclick=e=>{e.stopPropagation();soundOn=!soundOn;store.set("km_sound",soundOn);syncSoundBtn();if(soundOn)pop(1480)};
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,.item");
   if(!b||b.id==="soundBtn"||b.disabled)return;
   if(b.id==="go"||b.id==="checkinBtn"||b.id==="favBtn")return; // 成功时另有音效
-  pop(b.classList.contains("pill")||b.classList.contains("tab")?720:560);
+  pop(b.classList.contains("pill")||b.classList.contains("tab")?1420:1180);
 },true);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 $("#backBtn").onclick=()=>switchView(backView);
