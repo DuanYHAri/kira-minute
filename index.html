@@ -71,19 +71,18 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 .badge{display:inline-block;font-size:11px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
 .checkin{width:100%;padding:14px;border-radius:12px;border:1px solid var(--ink);background:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:20px}
 .checkin.done{background:var(--ink);color:#fff;cursor:default}
-.listen{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
-.listen button{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}
-.listen button.play{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-width:128px}
+.listen{display:flex;align-items:center;gap:10px;margin:14px 0 18px;padding:12px;background:var(--soft);border:1.5px solid var(--ink);border-radius:16px;position:sticky;top:76px;z-index:4;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.listen button{padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
+.listen button.play{flex:1;background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;font-size:16px;padding:14px 18px}
 .listen button:disabled{color:#c7c7c7;cursor:default}
 .listen .hint{font-size:12px;color:var(--gray)}
 .article .asent{border-radius:4px;transition:background .25s}
 .article .asent.playing{background:#f0f0f0}
 .sent{border-radius:8px;transition:background .25s}
 .sent.playing{background:var(--soft);margin:0 -12px;padding-left:12px;padding-right:12px}
-.letter{background:#faf7f2;border:1px solid #f0e8dc;border-radius:16px;padding:20px 22px;margin:4px 0 20px}
-.letter .lt{font-size:11px;letter-spacing:.18em;color:#b09a7a;margin-bottom:10px}
-.letter p{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:15.5px;line-height:1.95;color:#3d3830;margin:0 0 8px}
-.letter .sign{font-family:"Kaiti SC","STKaiti","KaiTi",serif;text-align:right;font-size:15px;color:#8a7a5f;margin-top:4px}
+.letter{background:#faf7f2;border:1px solid #f0e8dc;border-radius:12px;padding:12px 16px;margin:2px 0 14px}
+.letter p{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:14.5px;line-height:1.7;color:#3d3830}
+.letter .sign{color:#8a7a5f}
 @media(min-width:768px){.wrap{max-width:720px}.hero h1{font-size:32px}}
 @media(min-width:1100px){.wrap{max-width:780px}}
 </style>
@@ -102,11 +101,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   </div>
 
   <section class="letter">
-    <div class="lt">写 给 你</div>
-    <p>我学西语的时候，没什么大方法。就是每天把想说的话，硬凑成一分钟，拍下来。说错了也没关系，第二天再说一遍。</p>
-    <p>语言不用等准备好了才开始用。它就是在买咖啡、迷路、跟朋友瞎聊的时候，一点点长出来的。</p>
-    <p>所以这个小站也一样：一天一分钟，讲你自己的事。哪天累了，不讲也可以。出口一直在，明天回来就行。</p>
-    <div class="sign">— Kyra</div>
+    <p>语言不用等准备好了才开始用。一天一分钟，讲你自己的事，慢慢融进生活里。<span class="sign"> — Kyra</span></p>
   </section>
 
   <div class="streak"><div><div class="flame" id="streakTitle"></div><div class="sub" id="streakSub"></div></div><div class="week" id="weekDots"></div></div>
@@ -134,17 +129,18 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <div class="count"><span id="cnt">0</span> / 500</div>
 
   <button class="btn" id="go">生成一分钟故事</button>
+  <div class="remain">生成后，故事标题下方就有「▶ 朗读全文」，可以跟读。</div>
   <div class="remain" id="remain"></div>
   <div class="msg" id="msg"></div>
 
   <section class="result" id="result">
     <h2 id="rTitle"></h2>
-    <div class="meta" id="rMeta"></div>
-    <div class="listen">
-      <button class="play" id="playBtn">▶ 朗读全文</button>
+    <div class="listen" aria-label="朗读故事">
+      <button class="play" id="playBtn">▶ 朗读全文 · 跟读</button>
       <button id="speedBtn" aria-label="朗读速度">1.0x</button>
-      <span class="hint" id="listenHint">跟读一遍，嘴巴先熟</span>
     </div>
+    <div class="meta" id="rMeta"></div>
+    <span class="hint" id="listenHint" style="display:none"></span>
     <div class="article" id="rArticle"></div>
     <div class="breakdown">
     <div class="label">逐句讲解</div>
@@ -295,7 +291,7 @@ function highlight(i){
 function syncPlayBtn(){
   const b=$("#playBtn");if(!b)return;
   if(!synth){b.disabled=true;b.textContent="此浏览器不支持朗读";$("#speedBtn").disabled=true;$("#listenHint").textContent="换 Safari / Chrome 试试";return}
-  b.textContent=speech.state==="playing"?"⏸ 暂停":speech.state==="paused"?"▶ 继续":"▶ 朗读全文";
+  b.textContent=speech.state==="playing"?"⏸ 暂停朗读":speech.state==="paused"?"▶ 继续朗读":"▶ 朗读全文 · 跟读";
 }
 function speakFrom(i){
   const sents=(current&&current.sentences)||[];
