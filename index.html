@@ -126,7 +126,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 
   <div class="label" id="inputLabel">你想说什么</div>
   <textarea id="input" maxlength="500" placeholder="比如：ayer 我去了一个小镇，the people were so amable，但是我不知道怎么说「我迷路了」…"></textarea>
-  <div class="count"><span id="cnt">0</span> / 500</div>
+  <div class="count"><span id="cnt">0</span> / 500<span id="minHint"> · 混写至少 100 字，把故事讲完整</span></div>
 
   <button class="btn" id="go">生成一分钟故事</button>
   <div class="remain">生成后，故事标题下方就有「▶ 朗读全文」，可以跟读。</div>
@@ -218,16 +218,26 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.mode;
   $("#inputLabel").textContent=mode==="words"?"想记住的词（几个都行）":"你想说什么";
   $("#input").placeholder=mode==="words"?"比如：sobremesa, madrugar, echar de menos":"比如：ayer 我去了一个小镇，the people were so amable，但是我不知道怎么说「我迷路了」…";
+  updateCount();
 });
 function pills(id,attr,cb){document.querySelectorAll(id+" .pill").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(id+" .pill").forEach(x=>x.classList.remove("on"));b.classList.add("on");cb(b.dataset[attr]);});}
 pills("#langs","lang",v=>lang=v); pills("#levels","level",v=>level=v);
-$("#input").oninput=e=>$("#cnt").textContent=e.target.value.length;
+function updateCount(){
+  const n=$("#input").value.trim().length;
+  $("#cnt").textContent=$("#input").value.length;
+  const hint=$("#minHint");
+  if(mode==="words"){hint.textContent=" · 给词模式不限字数";hint.style.color="";}
+  else if(n<100){hint.textContent=` · 混写至少 100 字，还差 ${100-n} 字，把故事讲完整`;hint.style.color="#c0392b";}
+  else{hint.textContent=" · ✓ 字数够了";hint.style.color="#2e7d32";}
+}
+$("#input").oninput=updateCount;updateCount();
 
 function showMsg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none"}
 $("#go").onclick=async()=>{
   const input=$("#input").value.trim();
   if(!input)return showMsg("先写点什么吧，混着写也行。");
+  if(mode!=="words"&&input.length<100)return showMsg(`混写模式至少写 100 个字，把你的故事讲完整一点再生成（现在 ${input.length} 字，还差 ${100-input.length} 字）。`);
   if(usedToday()>=3)return showMsg("今天的 3 次用完啦，明天再来。");
   showMsg("");const btn=$("#go");btn.disabled=true;btn.textContent="正在写你的故事…";
   try{
