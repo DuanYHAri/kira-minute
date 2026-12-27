@@ -71,6 +71,15 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 .badge{display:inline-block;font-size:11px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
 .checkin{width:100%;padding:14px;border-radius:12px;border:1px solid var(--ink);background:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:20px}
 .checkin.done{background:var(--ink);color:#fff;cursor:default}
+.listen{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+.listen button{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}
+.listen button.play{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;min-width:128px}
+.listen button:disabled{color:#c7c7c7;cursor:default}
+.listen .hint{font-size:12px;color:var(--gray)}
+.article .asent{border-radius:4px;transition:background .25s}
+.article .asent.playing{background:#f0f0f0}
+.sent{border-radius:8px;transition:background .25s}
+.sent.playing{background:var(--soft);margin:0 -12px;padding-left:12px;padding-right:12px}
 @media(min-width:768px){.wrap{max-width:720px}.hero h1{font-size:32px}}
 @media(min-width:1100px){.wrap{max-width:780px}}
 </style>
@@ -119,6 +128,11 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <section class="result" id="result">
     <h2 id="rTitle"></h2>
     <div class="meta" id="rMeta"></div>
+    <div class="listen">
+      <button class="play" id="playBtn">▶ 朗读全文</button>
+      <button id="speedBtn" aria-label="朗读速度">1.0x</button>
+      <span class="hint" id="listenHint">跟读一遍，嘴巴先熟</span>
+    </div>
     <div class="article" id="rArticle"></div>
     <div class="breakdown">
     <div class="label">逐句讲解</div>
@@ -221,12 +235,14 @@ $("#go").onclick=async()=>{
 };
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderResult(d){
+  stopSpeech();
   $("#result").style.display="block";
   $("#rTitle").textContent=d.title||"Untitled";
   $("#rMeta").textContent=`${d.lang==="English"?"English":"Español"} · ${d.level} · ${d.mode==="words"?"给词成故事":"混写成故事"}`;
-  const sents=d.sentences||[];const paras=[];for(let i=0;i<sents.length;i+=4)paras.push(sents.slice(i,i+4).map(x=>esc(x.text)).join(" "));
+  const sents=d.sentences||[];const paras=[];
+  for(let i=0;i<sents.length;i+=4)paras.push(sents.slice(i,i+4).map((x,j)=>`<span class="asent" data-i="${i+j}">${esc(x.text)}</span>`).join(" "));
   $("#rArticle").innerHTML=paras.map(t=>`<p>${t}</p>`).join("");
-  $("#rSentences").innerHTML=(d.sentences||[]).map(s=>`<div class="sent"><div class="t">${esc(s.text)}</div><div class="z">${esc(s.zh)}</div>${
+  $("#rSentences").innerHTML=(d.sentences||[]).map((s,i)=>`<div class="sent" data-i="${i}"><div class="t">${esc(s.text)}</div><div class="z">${esc(s.zh)}</div>${
     (s.expressions||[]).map(e=>`<div class="expr"><b>${esc(e.phrase)}</b> ${esc(e.meaning)}${e.note?" · "+esc(e.note):""}</div>`).join("")}</div>`).join("");
   $("#rKeywords").innerHTML=(d.keywords||[]).map(k=>`<div><b>${esc(k.word)}</b><br>${esc(k.meaning)}<br><span style="color:#8e8e8e">${esc(k.example)}</span></div>`).join("");
   syncFavBtn();
@@ -245,6 +261,63 @@ function syncFavBtn(){
   b.classList.toggle("faved",on);b.classList.toggle("primary",!on);
   b.setAttribute("aria-pressed",on?"true":"false");
 }
+// ---- 朗读（Web Speech API，浏览器自带语音）----
+const synth=window.speechSynthesis||null;
+let speech={state:"idle",idx:0,rate:1.0}; // idle | playing | paused
+function storyLang(){return current&&current.lang==="English"?"en-US":"es-ES"}
+function pickVoice(){
+  if(!synth)return null;
+  const want=storyLang(),pre=want.slice(0,2),voices=synth.getVoices();
+  return voices.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()===want.toLowerCase())
+      || voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(pre))
+      || null;
+}
+if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
+function highlight(i){
+  document.querySelectorAll(".asent.playing,.sent.playing").forEach(e=>e.classList.remove("playing"));
+  if(i<0)return;
+  document.querySelectorAll(`.asent[data-i="${i}"],.sent[data-i="${i}"]`).forEach(e=>e.classList.add("playing"));
+  const a=document.querySelector(`.asent[data-i="${i}"]`);
+  if(a)a.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function syncPlayBtn(){
+  const b=$("#playBtn");if(!b)return;
+  if(!synth){b.disabled=true;b.textContent="此浏览器不支持朗读";$("#speedBtn").disabled=true;$("#listenHint").textContent="换 Safari / Chrome 试试";return}
+  b.textContent=speech.state==="playing"?"⏸ 暂停":speech.state==="paused"?"▶ 继续":"▶ 朗读全文";
+}
+function speakFrom(i){
+  const sents=(current&&current.sentences)||[];
+  if(i>=sents.length){stopSpeech();return}
+  speech.idx=i;speech.state="playing";highlight(i);syncPlayBtn();
+  const u=new SpeechSynthesisUtterance(sents[i].text);
+  u.lang=storyLang();u.rate=speech.rate;
+  const v=pickVoice();if(v)u.voice=v;
+  u.onend=()=>{if(speech.state==="playing"&&speech.idx===i)speakFrom(i+1)};
+  u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled"&&speech.state==="playing"&&speech.idx===i)speakFrom(i+1)};
+  synth.speak(u);
+}
+function stopSpeech(){
+  if(synth)synth.cancel();
+  speech.state="idle";speech.idx=0;highlight(-1);syncPlayBtn();
+}
+$("#playBtn").onclick=()=>{
+  if(!synth||!current)return;
+  if(speech.state==="playing"){synth.pause();speech.state="paused";syncPlayBtn();return}
+  if(speech.state==="paused"){
+    // 部分安卓浏览器 pause/resume 不可靠：resume 后若没在说话，从当前句重读
+    synth.resume();speech.state="playing";syncPlayBtn();
+    setTimeout(()=>{if(speech.state==="playing"&&!synth.speaking&&!synth.pending){synth.cancel();speakFrom(speech.idx)}},350);
+    return;
+  }
+  synth.cancel();speakFrom(0);
+};
+$("#speedBtn").onclick=()=>{
+  speech.rate=speech.rate===1.0?0.8:1.0;
+  $("#speedBtn").textContent=speech.rate.toFixed(1)+"x";
+  if(speech.state==="playing"){const i=speech.idx;synth.cancel();speech.state="idle";speakFrom(i)}
+};
+window.addEventListener("beforeunload",()=>{if(synth)synth.cancel()});
+syncPlayBtn();
 $("#checkinBtn").onclick=()=>{const c=checkins(),t=dayStr(new Date());if(!c.includes(t)){c.push(t);store.set("km_checkins",c)}renderStreak()};
 $("#copyBtn").onclick=async()=>{
   if(!current)return;
@@ -279,6 +352,7 @@ function renderList(el,items,kind){
   });
 }
 function switchView(v){
+  stopSpeech();
   document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
   $("#view-"+v).classList.add("on");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
