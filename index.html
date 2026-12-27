@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MinuteYou · 一分钟故事</title>
 <meta name="description" content="把说不出的，变成一分钟能讲的故事。西语 / 英语，A1-B2。">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MinuteYou">
+<link rel="apple-touch-icon" href="https://kira-minute.bettygrande527.workers.dev/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#111;--gray:#8e8e8e;--line:#e6e6e6;--bg:#fff;--soft:#fafafa}
@@ -71,18 +79,14 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 .badge{display:inline-block;font-size:11px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
 .checkin{width:100%;padding:14px;border-radius:12px;border:1px solid var(--ink);background:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:20px}
 .checkin.done{background:var(--ink);color:#fff;cursor:default}
-.listen{display:flex;align-items:center;gap:10px;margin:14px 0 18px;padding:12px;background:var(--soft);border:1.5px solid var(--ink);border-radius:16px;position:sticky;top:76px;z-index:4;box-shadow:0 4px 18px rgba(0,0,0,.08)}
-.listen button{padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
-.listen button.play{flex:1;background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;font-size:16px;padding:14px 18px}
-.listen button:disabled{color:#c7c7c7;cursor:default}
-.listen .hint{font-size:12px;color:var(--gray)}
-.article .asent{border-radius:4px;transition:background .25s}
-.article .asent.playing{background:#f0f0f0}
-.sent{border-radius:8px;transition:background .25s}
-.sent.playing{background:var(--soft);margin:0 -12px;padding-left:12px;padding-right:12px}
 .letter{background:#faf7f2;border:1px solid #f0e8dc;border-radius:12px;padding:12px 16px;margin:2px 0 14px}
 .letter p{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:14.5px;line-height:1.7;color:#3d3830}
 .letter .sign{color:#8a7a5f}
+.back{background:none;border:0;font-size:15px;color:var(--ink);cursor:pointer;padding:18px 0 2px;font-weight:600}
+.install{margin-top:34px;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--soft)}
+.install .t{font-size:15px;font-weight:600;margin-bottom:8px}
+.install p{font-size:13px;color:#555;line-height:1.8}
+.install b{color:var(--ink)}
 @media(min-width:768px){.wrap{max-width:720px}.hero h1{font-size:32px}}
 @media(min-width:1100px){.wrap{max-width:780px}}
 </style>
@@ -91,7 +95,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 <div class="wrap">
 <header>
   <div class="logo">MinuteYou<small>ONE MINUTE STORY</small></div>
-  <div class="author">by <b>Kyra</b><br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></div>
+  <div class="author"><button id="soundBtn" aria-label="点击音效开关" style="background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;color:var(--gray);margin-bottom:4px">🔔 音效开</button><br>by <b>Kyra</b><br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></div>
 </header>
 
 <main id="view-home" class="view on">
@@ -129,18 +133,22 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <div class="count"><span id="cnt">0</span> / 500<span id="minHint"> · 混写至少 100 字，把故事讲完整</span></div>
 
   <button class="btn" id="go">生成一分钟故事</button>
-  <div class="remain">生成后，故事标题下方就有「▶ 朗读全文」，可以跟读。</div>
   <div class="remain" id="remain"></div>
   <div class="msg" id="msg"></div>
+  <section class="install" id="installBox">
+    <div class="t">📱 把 MinuteYou 放到桌面</div>
+    <p><b>iPhone / iPad：</b>用 Safari 打开本站，点底部「分享」按钮，再点「添加到主屏幕」。</p>
+    <p><b>安卓：</b>用 Chrome 打开本站，点右上角「⋮」菜单，再点「安装应用」或「添加到主屏幕」。</p>
+    <p>放好后桌面上就有 MinuteYou 图标，点开就像一个小应用。</p>
+  </section>
 
+</main>
+
+<main id="view-story" class="view">
+  <button class="back" id="backBtn">‹ 返回</button>
   <section class="result" id="result">
     <h2 id="rTitle"></h2>
-    <div class="listen" aria-label="朗读故事">
-      <button class="play" id="playBtn">▶ 朗读全文 · 跟读</button>
-      <button id="speedBtn" aria-label="朗读速度">1.0x</button>
-    </div>
     <div class="meta" id="rMeta"></div>
-    <span class="hint" id="listenHint" style="display:none"></span>
     <div class="article" id="rArticle"></div>
     <div class="breakdown">
     <div class="label">逐句讲解</div>
@@ -168,7 +176,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <p class="note">收藏保存在浏览器本地，换设备不同步。</p></div>
 </main>
 
-<footer>MinuteYou · by Kyra<br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></footer>
+<footer>MinuteYou · by Kyra · 最近更新：2026-12-27<br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></footer>
 </div>
 
 <nav>
@@ -181,7 +189,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 // 后端地址：部署后把这里换成 Worker 的 workers.dev 地址
 const API_URL = "https://kira-minute.bettygrande527.workers.dev/generate";
 const $ = s => document.querySelector(s);
-let mode="story", lang="es", level="A2", current=null;
+let mode="story", lang="es", level="A2", current=null, backView="home";
 const today=()=>dayStr(new Date());
 const store={
   get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
@@ -246,14 +254,13 @@ $("#go").onclick=async()=>{
     const d=await r.json();
     if(!r.ok)throw new Error(d.message||"生成失败，稍后再试。");
     current={...d,input,at:Date.now()};
-    bumpUsed();renderResult(current);
+    bumpUsed();backView="home";renderResult(current);chime();
     const h=store.get("km_history",[]);h.unshift(current);store.set("km_history",h.slice(0,50));
   }catch(e){showMsg(e.message||"网络有点问题，稍后再试。")}
   btn.disabled=false;btn.textContent="生成一分钟故事";
 };
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderResult(d){
-  stopSpeech();
   $("#result").style.display="block";
   $("#rTitle").textContent=d.title||"Untitled";
   $("#rMeta").textContent=`${d.lang==="English"?"English":"Español"} · ${d.level} · ${d.mode==="words"?"给词成故事":"混写成故事"}`;
@@ -264,7 +271,11 @@ function renderResult(d){
     (s.expressions||[]).map(e=>`<div class="expr"><b>${esc(e.phrase)}</b> ${esc(e.meaning)}${e.note?" · "+esc(e.note):""}</div>`).join("")}</div>`).join("");
   $("#rKeywords").innerHTML=(d.keywords||[]).map(k=>`<div><b>${esc(k.word)}</b><br>${esc(k.meaning)}<br><span style="color:#8e8e8e">${esc(k.example)}</span></div>`).join("");
   syncFavBtn();
-  $("#result").scrollIntoView({behavior:"smooth"});
+  // 故事在独立页面原地打开，不跳回首页输入框
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+  $("#view-story").classList.add("on");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===backView));
+  window.scrollTo(0,0);
 }
 function isFav(at){return store.get("km_fav",[]).some(x=>x.at===at)}
 function toggleFav(item){
@@ -279,64 +290,7 @@ function syncFavBtn(){
   b.classList.toggle("faved",on);b.classList.toggle("primary",!on);
   b.setAttribute("aria-pressed",on?"true":"false");
 }
-// ---- 朗读（Web Speech API，浏览器自带语音）----
-const synth=window.speechSynthesis||null;
-let speech={state:"idle",idx:0,rate:1.0}; // idle | playing | paused
-function storyLang(){return current&&current.lang==="English"?"en-US":"es-ES"}
-function pickVoice(){
-  if(!synth)return null;
-  const want=storyLang(),pre=want.slice(0,2),voices=synth.getVoices();
-  return voices.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()===want.toLowerCase())
-      || voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(pre))
-      || null;
-}
-if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
-function highlight(i){
-  document.querySelectorAll(".asent.playing,.sent.playing").forEach(e=>e.classList.remove("playing"));
-  if(i<0)return;
-  document.querySelectorAll(`.asent[data-i="${i}"],.sent[data-i="${i}"]`).forEach(e=>e.classList.add("playing"));
-  const a=document.querySelector(`.asent[data-i="${i}"]`);
-  if(a)a.scrollIntoView({block:"nearest",behavior:"smooth"});
-}
-function syncPlayBtn(){
-  const b=$("#playBtn");if(!b)return;
-  if(!synth){b.disabled=true;b.textContent="此浏览器不支持朗读";$("#speedBtn").disabled=true;$("#listenHint").textContent="换 Safari / Chrome 试试";return}
-  b.textContent=speech.state==="playing"?"⏸ 暂停朗读":speech.state==="paused"?"▶ 继续朗读":"▶ 朗读全文 · 跟读";
-}
-function speakFrom(i){
-  const sents=(current&&current.sentences)||[];
-  if(i>=sents.length){stopSpeech();return}
-  speech.idx=i;speech.state="playing";highlight(i);syncPlayBtn();
-  const u=new SpeechSynthesisUtterance(sents[i].text);
-  u.lang=storyLang();u.rate=speech.rate;
-  const v=pickVoice();if(v)u.voice=v;
-  u.onend=()=>{if(speech.state==="playing"&&speech.idx===i)speakFrom(i+1)};
-  u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled"&&speech.state==="playing"&&speech.idx===i)speakFrom(i+1)};
-  synth.speak(u);
-}
-function stopSpeech(){
-  if(synth)synth.cancel();
-  speech.state="idle";speech.idx=0;highlight(-1);syncPlayBtn();
-}
-$("#playBtn").onclick=()=>{
-  if(!synth||!current)return;
-  if(speech.state==="playing"){synth.pause();speech.state="paused";syncPlayBtn();return}
-  if(speech.state==="paused"){
-    // 部分安卓浏览器 pause/resume 不可靠：resume 后若没在说话，从当前句重读
-    synth.resume();speech.state="playing";syncPlayBtn();
-    setTimeout(()=>{if(speech.state==="playing"&&!synth.speaking&&!synth.pending){synth.cancel();speakFrom(speech.idx)}},350);
-    return;
-  }
-  synth.cancel();speakFrom(0);
-};
-$("#speedBtn").onclick=()=>{
-  speech.rate=speech.rate===1.0?0.8:1.0;
-  $("#speedBtn").textContent=speech.rate.toFixed(1)+"x";
-  if(speech.state==="playing"){const i=speech.idx;synth.cancel();speech.state="idle";speakFrom(i)}
-};
-window.addEventListener("beforeunload",()=>{if(synth)synth.cancel()});
-syncPlayBtn();
-$("#checkinBtn").onclick=()=>{const c=checkins(),t=dayStr(new Date());if(!c.includes(t)){c.push(t);store.set("km_checkins",c)}renderStreak()};
+$("#checkinBtn").onclick=()=>{const c=checkins(),t=dayStr(new Date());if(!c.includes(t)){c.push(t);store.set("km_checkins",c);chime()}renderStreak()};
 $("#copyBtn").onclick=async()=>{
   if(!current)return;
   const text=[current.title,"",...(current.sentences||[]).flatMap(s=>[s.text,s.zh,""]),
@@ -353,7 +307,7 @@ $("#copyBtn").onclick=async()=>{
 };
 $("#favBtn").onclick=()=>{
   if(!current)return;
-  toggleFav(current);syncFavBtn();
+  if(toggleFav(current))chime();else pop(440);syncFavBtn();
 };
 function renderList(el,items,kind){
   el.innerHTML=items.length?items.map((d,i)=>{const on=isFav(d.at);return `<div class="item" data-i="${i}"><div><div class="tt">${esc(d.title||"Untitled")}</div>
@@ -361,7 +315,7 @@ function renderList(el,items,kind){
     <button class="favtoggle ${on?"on":""}" data-fav="${i}" aria-pressed="${on}">${on?"★ 已收藏":"☆ 收藏"}</button></div>`}).join("")
     :`<div class="empty">${kind==="fav"?"还没有收藏。看到喜欢的故事，点收藏留住它。":"还没有内容。生成你的第一个一分钟故事吧。"}</div>`;
   el.querySelectorAll(".item").forEach(it=>it.onclick=()=>{
-    current=items[+it.dataset.i];switchView("home");renderResult(current);});
+    current=items[+it.dataset.i];backView=kind;renderResult(current);});
   el.querySelectorAll(".favtoggle").forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     toggleFav(items[+b.dataset.fav]);
@@ -370,7 +324,6 @@ function renderList(el,items,kind){
   });
 }
 function switchView(v){
-  stopSpeech();
   document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
   $("#view-"+v).classList.add("on");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
@@ -378,7 +331,36 @@ function switchView(v){
   if(v==="fav")renderList($("#favList"),store.get("km_fav",[]),"fav");
   window.scrollTo(0,0);
 }
+
+// ---- 点击音效（Web Audio 合成，软糯 pop，无外部文件）----
+let audioCtx=null, soundOn=store.get("km_sound",true);
+function syncSoundBtn(){$("#soundBtn").textContent=soundOn?"🔔 音效开":"🔕 音效关"}
+function pop(freq=620,dur=0.09,gain=0.06){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine";o.frequency.setValueAtTime(freq,t);
+    o.frequency.exponentialRampToValueAtTime(freq*0.55,t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(gain,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function chime(){pop(880,0.12,0.05);setTimeout(()=>pop(1318,0.16,0.045),70)}
+syncSoundBtn();
+$("#soundBtn").onclick=e=>{e.stopPropagation();soundOn=!soundOn;store.set("km_sound",soundOn);syncSoundBtn();if(soundOn)pop(760)};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,.item");
+  if(!b||b.id==="soundBtn"||b.disabled)return;
+  if(b.id==="go"||b.id==="checkinBtn"||b.id==="favBtn")return; // 成功时另有音效
+  pop(b.classList.contains("pill")||b.classList.contains("tab")?720:560);
+},true);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+$("#backBtn").onclick=()=>switchView(backView);
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
 </html>

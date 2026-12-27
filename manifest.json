@@ -1,0 +1,31 @@
+{
+  "name": "MinuteYou · 一分钟故事",
+  "short_name": "MinuteYou",
+  "description": "把说不出的，变成一分钟能讲的故事。西语 / 英语，A1-B2。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "https://kira-minute.bettygrande527.workers.dev/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://kira-minute.bettygrande527.workers.dev/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
