@@ -332,26 +332,48 @@ function switchView(v){
   window.scrollTo(0,0);
 }
 
-// ---- 点击音效（Web Audio 合成，高级克制：低中频闷响 thock，无外部文件）----
+// ---- 点击音效（Web Audio 合成，仿 iPhone 锁屏/解锁：软闷的机械 click-thock，无外部文件）----
+// 锁屏声的质感 = 一记极短的触点咔哒 + 机身低频闷响，干脆落定、不上扬、不清脆。
 let audioCtx=null, soundOn=store.get("km_sound",true);
 function syncSoundBtn(){$("#soundBtn").textContent=soundOn?"🔔 音效开":"🔕 音效关"}
-function pop(freq=210,dur=0.075,gain=0.045){
+function pop(freq=210,dur=0.06,gain=0.05){
   if(!soundOn)return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==="suspended")audioCtx.resume();
-    const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
-    // 像高级 App 的轻触：低中频、音高几乎不动、极短、柔和衰减，低通压掉脆感
-    o.type="sine";o.frequency.setValueAtTime(freq*1.05,t);
-    o.frequency.exponentialRampToValueAtTime(freq,t+dur);
-    f.type="lowpass";f.frequency.value=650;f.Q.value=0.4;
+    const t=audioCtx.currentTime;
+    const s=freq/210; // 调用方传入的 freq 只做整体音色微调（切换略亮、取消略沉）
+    // 1) 触点咔哒：12ms 噪声突发，带通收窄 + 低通压住，只留闷闷的“咔”
+    const len=Math.floor(audioCtx.sampleRate*0.012);
+    const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const src=audioCtx.createBufferSource();src.buffer=buf;
+    const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2100*s;bp.Q.value=1.1;
+    const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+    const ng=audioCtx.createGain();ng.gain.setValueAtTime(gain*0.9,t);
+    ng.gain.exponentialRampToValueAtTime(0.0001,t+0.014);
+    src.connect(bp).connect(lp).connect(ng).connect(audioCtx.destination);src.start(t);
+    // 2) 机身闷响 thock：低频正弦快速落定（175→118Hz），像锁屏那一下沉下去的“哒”
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+    o.type="sine";o.frequency.setValueAtTime(175*s,t);
+    o.frequency.exponentialRampToValueAtTime(118*s,t+dur);
+    f.type="lowpass";f.frequency.value=420;f.Q.value=0.5;
     g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(gain,t+0.006);
+    g.gain.exponentialRampToValueAtTime(gain,t+0.002);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(f).connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+    // 3) 一丝空腔共鸣：极弱的中频短鸣，给咔哒一点“机身感”，不抢戏
+    const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+    o2.type="sine";o2.frequency.setValueAtTime(640*s,t);
+    o2.frequency.exponentialRampToValueAtTime(520*s,t+0.03);
+    g2.gain.setValueAtTime(gain*0.16,t);
+    g2.gain.exponentialRampToValueAtTime(0.0001,t+0.032);
+    o2.connect(g2).connect(audioCtx.destination);o2.start(t);o2.stop(t+0.05);
   }catch(e){}
 }
-function chime(){pop(330,0.11,0.032);setTimeout(()=>pop(440,0.14,0.026),90)}
+// 成功反馈仿解锁：稍亮的一记 + 紧跟一记更轻的落定，不是旋律 chime
+function chime(){pop(235,0.055,0.045);setTimeout(()=>pop(205,0.06,0.03),75)}
 syncSoundBtn();
 $("#soundBtn").onclick=e=>{e.stopPropagation();soundOn=!soundOn;store.set("km_sound",soundOn);syncSoundBtn();if(soundOn)pop(240)};
 document.addEventListener("click",e=>{
