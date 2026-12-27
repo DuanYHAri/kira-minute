@@ -307,7 +307,7 @@ $("#copyBtn").onclick=async()=>{
 };
 $("#favBtn").onclick=()=>{
   if(!current)return;
-  if(toggleFav(current))chime();else pop(820);syncFavBtn();
+  if(toggleFav(current))chime();else pop(185);syncFavBtn();
 };
 function renderList(el,items,kind){
   el.innerHTML=items.length?items.map((d,i)=>{const on=isFav(d.at);return `<div class="item" data-i="${i}"><div><div class="tt">${esc(d.title||"Untitled")}</div>
@@ -332,34 +332,33 @@ function switchView(v){
   window.scrollTo(0,0);
 }
 
-// ---- 点击音效（Web Audio 合成，上扬泡泡 pop，偏闷柔和，无外部文件）----
+// ---- 点击音效（Web Audio 合成，高级克制：低中频闷响 thock，无外部文件）----
 let audioCtx=null, soundOn=store.get("km_sound",true);
 function syncSoundBtn(){$("#soundBtn").textContent=soundOn?"🔔 音效开":"🔕 音效关"}
-function pop(freq=980,dur=0.13,gain=0.028){
+function pop(freq=210,dur=0.075,gain=0.045){
   if(!soundOn)return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==="suspended")audioCtx.resume();
     const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
-    // 保留上扬滑音，但整体降频+低通滤波，闷一点、柔一点，不刺耳
-    o.type="sine";o.frequency.setValueAtTime(freq*0.7,t);
-    o.frequency.exponentialRampToValueAtTime(freq*1.4,t+dur*0.55);
-    o.frequency.exponentialRampToValueAtTime(freq*1.18,t+dur);
-    f.type="lowpass";f.frequency.value=1600;f.Q.value=0.5;
+    // 像高级 App 的轻触：低中频、音高几乎不动、极短、柔和衰减，低通压掉脆感
+    o.type="sine";o.frequency.setValueAtTime(freq*1.05,t);
+    o.frequency.exponentialRampToValueAtTime(freq,t+dur);
+    f.type="lowpass";f.frequency.value=650;f.Q.value=0.4;
     g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(gain,t+0.015);
+    g.gain.exponentialRampToValueAtTime(gain,t+0.006);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(f).connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
   }catch(e){}
 }
-function chime(){pop(1040,0.13,0.026);setTimeout(()=>pop(1320,0.16,0.024),65);setTimeout(()=>pop(1720,0.19,0.02),130)}
+function chime(){pop(330,0.11,0.032);setTimeout(()=>pop(440,0.14,0.026),90)}
 syncSoundBtn();
-$("#soundBtn").onclick=e=>{e.stopPropagation();soundOn=!soundOn;store.set("km_sound",soundOn);syncSoundBtn();if(soundOn)pop(1180)};
+$("#soundBtn").onclick=e=>{e.stopPropagation();soundOn=!soundOn;store.set("km_sound",soundOn);syncSoundBtn();if(soundOn)pop(240)};
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,.item");
   if(!b||b.id==="soundBtn"||b.disabled)return;
   if(b.id==="go"||b.id==="checkinBtn"||b.id==="favBtn")return; // 成功时另有音效
-  pop(b.classList.contains("pill")||b.classList.contains("tab")?1160:980);
+  pop(b.classList.contains("pill")||b.classList.contains("tab")?240:210);
 },true);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 $("#backBtn").onclick=()=>switchView(backView);
