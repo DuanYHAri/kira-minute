@@ -46,6 +46,10 @@ textarea::placeholder{color:#c7c7c7}
 .actions{display:flex;gap:12px;margin-top:22px}
 .actions button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}
 .actions button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.actions button.faved{background:#fff;color:var(--ink);border-color:var(--ink);font-weight:600}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.item .favtoggle{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer;color:var(--gray)}
+.item .favtoggle.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .section{margin-top:40px}
 .item{padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .item .tt{font-size:15px;font-weight:600}
@@ -225,7 +229,21 @@ function renderResult(d){
   $("#rSentences").innerHTML=(d.sentences||[]).map(s=>`<div class="sent"><div class="t">${esc(s.text)}</div><div class="z">${esc(s.zh)}</div>${
     (s.expressions||[]).map(e=>`<div class="expr"><b>${esc(e.phrase)}</b> ${esc(e.meaning)}${e.note?" · "+esc(e.note):""}</div>`).join("")}</div>`).join("");
   $("#rKeywords").innerHTML=(d.keywords||[]).map(k=>`<div><b>${esc(k.word)}</b><br>${esc(k.meaning)}<br><span style="color:#8e8e8e">${esc(k.example)}</span></div>`).join("");
+  syncFavBtn();
   $("#result").scrollIntoView({behavior:"smooth"});
+}
+function isFav(at){return store.get("km_fav",[]).some(x=>x.at===at)}
+function toggleFav(item){
+  let f=store.get("km_fav",[]);
+  if(f.some(x=>x.at===item.at)){f=f.filter(x=>x.at!==item.at);store.set("km_fav",f);return false}
+  f.unshift(item);store.set("km_fav",f);return true;
+}
+function syncFavBtn(){
+  const b=$("#favBtn");if(!b||!current)return;
+  const on=isFav(current.at);
+  b.textContent=on?"✓ 已收藏 · 点击取消":"收藏这个故事";
+  b.classList.toggle("faved",on);b.classList.toggle("primary",!on);
+  b.setAttribute("aria-pressed",on?"true":"false");
 }
 $("#checkinBtn").onclick=()=>{const c=checkins(),t=dayStr(new Date());if(!c.includes(t)){c.push(t);store.set("km_checkins",c)}renderStreak()};
 $("#copyBtn").onclick=async()=>{
@@ -243,23 +261,29 @@ $("#copyBtn").onclick=async()=>{
   setTimeout(()=>$("#copyBtn").textContent="复制全文",1800);
 };
 $("#favBtn").onclick=()=>{
-  if(!current)return;const f=store.get("km_fav",[]);
-  if(!f.some(x=>x.at===current.at)){f.unshift(current);store.set("km_fav",f)}
-  $("#favBtn").textContent="已收藏";setTimeout(()=>$("#favBtn").textContent="收藏这个故事",1500);
+  if(!current)return;
+  toggleFav(current);syncFavBtn();
 };
-function renderList(el,items){
-  el.innerHTML=items.length?items.map((d,i)=>`<div class="item" data-i="${i}"><div class="tt">${esc(d.title||"Untitled")}</div>
-    <div class="mm">${d.lang==="English"?"English":"Español"} · ${esc(d.level)} · ${new Date(d.at).toLocaleString("zh-CN")}</div></div>`).join("")
-    :`<div class="empty">还没有内容。生成你的第一个一分钟故事吧。</div>`;
+function renderList(el,items,kind){
+  el.innerHTML=items.length?items.map((d,i)=>{const on=isFav(d.at);return `<div class="item" data-i="${i}"><div><div class="tt">${esc(d.title||"Untitled")}</div>
+    <div class="mm">${d.lang==="English"?"English":"Español"} · ${esc(d.level)} · ${new Date(d.at).toLocaleString("zh-CN")}</div></div>
+    <button class="favtoggle ${on?"on":""}" data-fav="${i}" aria-pressed="${on}">${on?"★ 已收藏":"☆ 收藏"}</button></div>`}).join("")
+    :`<div class="empty">${kind==="fav"?"还没有收藏。看到喜欢的故事，点收藏留住它。":"还没有内容。生成你的第一个一分钟故事吧。"}</div>`;
   el.querySelectorAll(".item").forEach(it=>it.onclick=()=>{
     current=items[+it.dataset.i];switchView("home");renderResult(current);});
+  el.querySelectorAll(".favtoggle").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    toggleFav(items[+b.dataset.fav]);
+    if(current&&current.at===items[+b.dataset.fav].at)syncFavBtn();
+    renderList(el,kind==="fav"?store.get("km_fav",[]):items,kind);
+  });
 }
 function switchView(v){
   document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
   $("#view-"+v).classList.add("on");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
-  if(v==="history")renderList($("#historyList"),store.get("km_history",[]));
-  if(v==="fav")renderList($("#favList"),store.get("km_fav",[]));
+  if(v==="history")renderList($("#historyList"),store.get("km_history",[]),"history");
+  if(v==="fav")renderList($("#favList"),store.get("km_fav",[]),"fav");
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
