@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kira's Minute · 一分钟故事</title>
+<title>Kyra's Minute · 一分钟故事</title>
 <meta name="description" content="把说不出的，变成一分钟能讲的故事。西语 / 英语，A1-B2。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,7 +35,7 @@ textarea::placeholder{color:#c7c7c7}
 .result{margin-top:34px;display:none}
 .result h2{font-family:Georgia,serif;font-size:22px;margin-bottom:6px}
 .result .meta{font-size:12px;color:var(--gray);margin-bottom:18px}
-.sent{padding:14px 0;border-bottom:1px solid var(--line)}
+.article{font-size:18px;line-height:1.85;margin:6px 0 8px}.article p{margin-bottom:14px}.breakdown{margin-top:30px}.sent{padding:14px 0;border-bottom:1px solid var(--line)}
 .sent .t{font-size:17px;line-height:1.65}
 .sent .z{font-size:14px;color:var(--gray);line-height:1.7;margin-top:4px}
 .expr{margin-top:8px;font-size:13px;line-height:1.8}
@@ -65,8 +65,8 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 <body>
 <div class="wrap">
 <header>
-  <div class="logo">Kira's Minute<small>ONE MINUTE STORY</small></div>
-  <div class="author">by <b>AriKyyyra</b><br>抖音 / Instagram</div>
+  <div class="logo">Kyra's Minute<small>ONE MINUTE STORY</small></div>
+  <div class="author">by <b>Kyra</b><br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></div>
 </header>
 
 <main id="view-home" class="view on">
@@ -105,14 +105,18 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <section class="result" id="result">
     <h2 id="rTitle"></h2>
     <div class="meta" id="rMeta"></div>
+    <div class="article" id="rArticle"></div>
+    <div class="breakdown">
+    <div class="label">逐句讲解</div>
     <div id="rSentences"></div>
+    </div>
     <div class="label">重点词</div>
     <div class="kw" id="rKeywords"></div>
     <div class="actions">
       <button id="copyBtn">复制全文</button>
       <button id="favBtn" class="primary">收藏这个故事</button>
     </div>
-    <p class="note">拍成视频打卡，记得 @AriKyyyra，我会去看。</p>
+    <p class="note">有想法或问题，写信给我：bettygrande527@gmail.com</p>
   </section>
 </main>
 
@@ -126,7 +130,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <p class="note">收藏保存在浏览器本地，换设备不同步。</p></div>
 </main>
 
-<footer>Kira's Minute · by AriKyyyra<br>一次解决一个小需求：把卡住的那句话，先说出来。</footer>
+<footer>Kyra's Minute · by Kyra<br>bettygrande527@gmail.com<br>一次解决一个小需求：把卡住的那句话，先说出来。</footer>
 </div>
 
 <nav>
@@ -182,6 +186,8 @@ function renderResult(d){
   $("#result").style.display="block";
   $("#rTitle").textContent=d.title||"Untitled";
   $("#rMeta").textContent=`${d.lang==="English"?"English":"Español"} · ${d.level} · ${d.mode==="words"?"给词成故事":"混写成故事"}`;
+  const sents=d.sentences||[];const paras=[];for(let i=0;i<sents.length;i+=4)paras.push(sents.slice(i,i+4).map(x=>esc(x.text)).join(" "));
+  $("#rArticle").innerHTML=paras.map(t=>`<p>${t}</p>`).join("");
   $("#rSentences").innerHTML=(d.sentences||[]).map(s=>`<div class="sent"><div class="t">${esc(s.text)}</div><div class="z">${esc(s.zh)}</div>${
     (s.expressions||[]).map(e=>`<div class="expr"><b>${esc(e.phrase)}</b> ${esc(e.meaning)}${e.note?" · "+esc(e.note):""}</div>`).join("")}</div>`).join("");
   $("#rKeywords").innerHTML=(d.keywords||[]).map(k=>`<div><b>${esc(k.word)}</b><br>${esc(k.meaning)}<br><span style="color:#8e8e8e">${esc(k.example)}</span></div>`).join("");
