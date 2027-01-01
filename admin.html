@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MinuteYou · 数据后台</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#111;--gray:#8e8e8e;--line:#e6e6e6;--bg:#fff;--soft:#fafafa}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 80px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.logo{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:24px}
+.logo small{font-family:-apple-system,sans-serif;font-style:normal;font-size:11px;color:var(--gray);display:block;letter-spacing:2px;margin-top:2px}
+.headbtns button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;cursor:pointer;margin-left:8px}
+h2{font-size:16px;margin:30px 0 12px}
+.sub{color:var(--gray);font-size:13px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--soft)}
+.card .n{font-family:Georgia,serif;font-size:32px;font-weight:700}
+.card .l{font-size:12px;color:var(--gray);margin-top:4px;letter-spacing:1px}
+.warn{display:none;margin-top:18px;border:1px solid #e8d9b8;background:#fdf6e3;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.8;color:#6b5a2a}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar i{display:block;width:100%;max-width:26px;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
+.bar .v{font-size:11px;color:var(--gray);margin-bottom:4px}
+.bar .d{font-size:10px;color:var(--gray);margin-top:6px;white-space:nowrap;transform:rotate(-38deg);transform-origin:top left;height:26px}
+.legend{font-size:12px;color:var(--gray);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--gray);font-weight:500;font-size:12px;letter-spacing:1px}
+.breakdown{font-size:14px;line-height:2}
+.breakdown b{background:#f2f2f2;padding:1px 8px;border-radius:6px;font-weight:600;margin-right:4px}
+#login{max-width:420px;margin:70px auto 0;text-align:left}
+#login input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin:14px 0;outline:none}
+#login button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.msg{color:#c0392b;font-size:14px;margin-top:12px;line-height:1.7}
+#dash{display:none}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--gray);line-height:1.9;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">MinuteYou<small>DATA · 数据后台</small></div>
+  <div class="headbtns">
+    <button id="refreshBtn" style="display:none">刷新</button>
+    <button id="logoutBtn" style="display:none">换口令</button>
+  </div>
+</header>
+
+<section id="login">
+  <h2 style="margin-top:0">输入后台口令</h2>
+  <p class="sub">口令只存在你这台设备的浏览器里。数据是匿名的：只有访问、看示例、生成、复述的次数，没有任何人的故事内容。</p>
+  <input id="keyInput" type="password" placeholder="后台口令" autocomplete="current-password">
+  <button id="loginBtn">进入后台</button>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<main id="dash">
+  <div class="warn" id="storageWarn"></div>
+
+  <h2>今天</h2>
+  <div class="cards" id="todayCards"></div>
+  <p class="sub" id="todayConv" style="margin-top:12px"></p>
+
+  <h2>最近 7 天 / 30 天</h2>
+  <div class="cards" id="rangeCards"></div>
+  <p class="sub" id="rangeConv" style="margin-top:12px"></p>
+
+  <h2>每天访问（最近 14 天）</h2>
+  <div class="chart" id="chart"></div>
+  <p class="legend">柱子 = 当天访问次数。日期按北京时间。</p>
+
+  <h2>大家在生成什么（30 天）</h2>
+  <div class="breakdown" id="breakdown"></div>
+
+  <h2>明细（最近 30 天）</h2>
+  <table>
+    <thead><tr><th>日期</th><th>访问</th><th>独立设备</th><th>看示例</th><th>生成</th><th>复述</th><th>次日回来</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+
+<footer>MinuteYou · by Kyra · 数据后台（仅自己可见）</footer>
+</div>
+
+<script>
+const STATS_URL="https://kira-minute.bettygrande527.workers.dev/stats";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pct(a,b){return b>0?Math.round(a/b*100)+"%":"—"}
+function card(n,l){return `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`}
+function sum(days,k){return days.reduce((a,d)=>a+(d[k]||0),0)}
+
+async function load(key){
+  const r=await fetch(STATS_URL,{headers:{"X-Admin-Key":key}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.message||"口令不对，或者后台暂时连不上。");
+  return d;
+}
+function render(d){
+  $("#login").style.display="none";
+  $("#dash").style.display="block";
+  $("#refreshBtn").style.display="";$("#logoutBtn").style.display="";
+  const warn=$("#storageWarn");
+  if(d.storage!=="kv"){
+    warn.style.display="block";
+    warn.innerHTML="<b>注意：数据现在存在临时内存里。</b>Cloudflare 的 KV 存储还没绑上，Worker 重启后计数会清零。给 API Token 加上 Workers KV Storage 编辑权限、建好命名空间并绑到 kira-minute（绑定名 STATS）之后，这里会自动变成持久存储。";
+  }else warn.style.display="none";
+
+  const days=d.days||[],today=days[days.length-1]||{};
+  $("#todayCards").innerHTML=
+    card(today.visit||0,"访问")+card(today.uniques||0,"独立设备")+
+    card(today.example_view||0,"看示例")+card(today.generate_success||0,"生成故事")+
+    card(today.retell_done||0,"完成复述")+card(today.returning||0,"昨天来过今天又来");
+  $("#todayConv").textContent=`今天转化：访问 → 生成 ${pct(today.generate_success,today.visit)} · 生成 → 复述 ${pct(today.retell_done,today.generate_success)}`;
+
+  const d7=days.slice(-7),t=d.totals||{};
+  $("#rangeCards").innerHTML=
+    card(sum(d7,"visit"),"7 天访问")+card(sum(d7,"generate_success"),"7 天生成")+
+    card(sum(d7,"retell_done"),"7 天复述")+card(t.visit||0,"30 天访问")+
+    card(t.uniques||0,"30 天独立设备")+card(t.generate_success||0,"30 天生成")+
+    card(t.retell_done||0,"30 天复述")+card(t.returningNextDay||0,"30 天次日回来人次");
+  $("#rangeConv").textContent=`30 天转化：访问 → 生成 ${pct(t.generate_success,t.visit)} · 生成 → 复述 ${pct(t.retell_done,t.generate_success)} · 看示例 ${t.example_view||0} 次`;
+
+  const last14=days.slice(-14),max=Math.max(1,...last14.map(x=>x.visit||0));
+  $("#chart").innerHTML=last14.map(x=>
+    `<div class="bar"><div class="v">${x.visit||0}</div><i style="height:${Math.max(2,(x.visit||0)/max*100)}%"></i><div class="d">${esc(x.date.slice(5))}</div></div>`).join("");
+
+  const fmt=(obj,labels)=>Object.entries(obj||{}).sort((a,b)=>b[1]-a[1])
+    .map(([k,v])=>`<b>${esc(labels[k]||k)}</b>${v} 次`).join("　")||"暂无";
+  $("#breakdown").innerHTML=
+    "语言："+fmt(t.lang,{es:"西语",en:"英语"})+"<br>"+
+    "难度："+fmt(t.level,{})+"<br>"+
+    "模式："+fmt(t.mode,{story:"混写成故事",words:"给词成故事"});
+
+  $("#rows").innerHTML=[...days].reverse().map(x=>
+    `<tr><td>${esc(x.date)}</td><td>${x.visit||0}</td><td>${x.uniques||0}</td><td>${x.example_view||0}</td><td>${x.generate_success||0}</td><td>${x.retell_done||0}</td><td>${x.returning||0}</td></tr>`).join("");
+}
+async function tryKey(key,save){
+  $("#loginMsg").textContent="正在打开…";
+  try{
+    const d=await load(key);
+    if(save)localStorage.setItem("km_admin_key",key);
+    $("#loginMsg").textContent="";
+    render(d);
+  }catch(e){
+    $("#loginMsg").textContent=e.message;
+    localStorage.removeItem("km_admin_key");
+  }
+}
+$("#loginBtn").onclick=()=>tryKey($("#keyInput").value.trim(),true);
+$("#keyInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#loginBtn").click()});
+$("#refreshBtn").onclick=()=>tryKey(localStorage.getItem("km_admin_key")||"",false);
+$("#logoutBtn").onclick=()=>{
+  localStorage.removeItem("km_admin_key");
+  $("#dash").style.display="none";$("#login").style.display="block";
+  $("#refreshBtn").style.display="none";$("#logoutBtn").style.display="none";
+  $("#keyInput").value="";$("#keyInput").focus();
+};
+const saved=localStorage.getItem("km_admin_key");
+if(saved)tryKey(saved,false);
+</script>
+</body>
+</html>

@@ -98,13 +98,36 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 .step .sd{font-size:13px;color:var(--gray);line-height:1.7;margin-left:32px}
 @media(min-width:768px){.wrap{max-width:720px}.hero h1{font-size:32px}}
 @media(min-width:1100px){.wrap{max-width:780px}}
+@media(max-width:767px){.formula{font-size:25px}.hero{padding-top:24px}}
+.examplebar{width:100%;text-align:left;background:#fff;border:1px solid var(--ink);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.examplebar span{font-size:12px;color:var(--gray);font-weight:400;white-space:nowrap}
+.reviewcard{margin-top:16px;border:1px solid var(--ink);border-radius:16px;padding:16px 18px;background:var(--soft);display:none}
+.reviewcard .t{font-size:15px;font-weight:700}.reviewcard .d{font-size:13px;color:var(--gray);line-height:1.7;margin:6px 0 12px}
+.reviewcard button{padding:10px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+.chip{padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;cursor:pointer;color:#444}
+.chip:active{background:var(--ink);color:#fff}
+.examplenote{display:none;background:#faf7f2;border:1px solid #f0e8dc;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.8;color:#3d3830;margin:14px 0 4px}
+.examplenote b{display:block;font-size:12px;letter-spacing:1px;color:#8a7a5f;margin-bottom:4px}
+.retell{margin:16px 0 6px;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--soft)}
+.retell .rt{font-size:15px;font-weight:700}.retell .rd{font-size:13px;color:var(--gray);line-height:1.7;margin:6px 0 12px}
+.retellbtn{width:100%;padding:13px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.retellpanel{display:none}
+.retelltimer{font-family:Georgia,serif;font-size:40px;font-weight:700;text-align:center;margin:8px 0 4px}
+.retellbar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.retellbar i{display:block;height:100%;background:var(--ink);width:100%;transition:width 1s linear}
+.retellzh{font-size:15px;line-height:1.9;padding-left:20px}
+.retellkw{margin:12px 0;font-size:13px;color:var(--gray);line-height:1.9}
+.retellkw b{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--ink);font-weight:600;margin-right:4px}
+#retellText{min-height:80px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.retelldone{display:none;font-size:14px;line-height:1.8;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="logo">MinuteYou<small>ONE MINUTE STORY</small></div>
-  <div class="author"><button id="soundBtn" aria-label="点击音效开关" style="background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;color:var(--gray);margin-bottom:4px">🔔 音效开</button><br>by <b>Kyra</b><br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></div>
+  <div class="author"><button id="soundBtn" aria-label="点击音效开关" style="background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;color:var(--gray);margin-bottom:4px">🔔 音效开</button><br>by <b>Kyra</b></div>
 </header>
 
 <main id="view-home" class="view on">
@@ -117,7 +140,15 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
     <p>语言不用等准备好了才开始用。一天一分钟，讲你自己的事，慢慢融进生活里。<span class="sign"> — Kyra</span></p>
   </section>
 
-  <div class="streak"><div><div class="flame" id="streakTitle"></div><div class="sub" id="streakSub"></div></div><div class="week" id="weekDots"></div></div>
+  <button class="examplebar" id="exampleBtn">先看一个例子<span>示例 · 不消耗生成次数 ›</span></button>
+
+  <div class="reviewcard" id="reviewCard">
+    <div class="t">先复述昨天的故事</div>
+    <div class="d" id="reviewDesc"></div>
+    <button id="reviewBtn">打开复述</button>
+  </div>
+
+  <div class="streak" id="streakCard" style="display:none"><div><div class="flame" id="streakTitle"></div><div class="sub" id="streakSub"></div></div><div class="week" id="weekDots"></div></div>
 
   <div class="step" id="step1"><span class="no">1</span><span class="st">第一步 · 区分的细度</span></div>
   <p class="step"><span class="sd">先把你的事写细。说累，不只说累——是腿酸、脑子转不动，还是只想躺着谁都别说话？写得越具体，词越有地方落。</span></p>
@@ -141,6 +172,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   </div>
 
   <div class="label" id="inputLabel">你想说什么</div>
+  <div class="chips" id="topicChips"></div>
   <textarea id="input" maxlength="500" placeholder="比如：ayer 我去了一个小镇，the people were so amable，但是我不知道怎么说「我迷路了」…"></textarea>
   <div class="count"><span id="cnt">0</span> / 500<span id="minHint"> · 混写至少 100 字，把故事讲完整</span></div>
 
@@ -149,12 +181,6 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <button class="btn" id="go">生成一分钟故事</button>
   <div class="remain" id="remain"></div>
   <div class="msg" id="msg"></div>
-  <section class="install" id="installBox">
-    <div class="t">📱 把 MinuteYou 放到桌面</div>
-    <p><b>iPhone / iPad：</b>用 Safari 打开本站，点底部「分享」按钮，再点「添加到主屏幕」。</p>
-    <p><b>安卓：</b>用 Chrome 打开本站，点右上角「⋮」菜单，再点「安装应用」或「添加到主屏幕」。</p>
-    <p>放好后桌面上就有 MinuteYou 图标，点开就像一个小应用。</p>
-  </section>
 
 </main>
 
@@ -163,21 +189,42 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <section class="result" id="result">
     <h2 id="rTitle"></h2>
     <div class="meta" id="rMeta"></div>
+    <div class="examplenote" id="exampleNote"></div>
     <div class="article" id="rArticle"></div>
     <div class="breakdown">
     <div class="label">逐句讲解</div>
     <div id="rSentences"></div>
     </div>
-    <div class="label">重点词</div>
+    <div class="label" id="kwLabel">重点词</div>
     <div class="kw" id="rKeywords"></div>
     <div class="actions">
       <button id="copyBtn">复制全文</button>
       <button id="favBtn" class="primary">收藏这个故事</button>
     </div>
     <div class="usage"><div class="step" id="step3"><span class="no">3</span><span class="st">第三步 · 调取的速度</span></div>
-    <p class="step"><span class="sd">故事写好了，剩下的交给你：开口那一秒，能把词用出来，才算你的。下面挑一个方法，把它练到张口就来。</span></p>
+    <p class="step"><span class="sd">故事写好了，剩下的交给你：开口那一秒，能把词用出来，才算你的。先在这里复述一遍，再挑一个方法继续练。</span></p>
+    <div class="retell" id="retellBox">
+      <div class="rt">合上原文，复述一分钟</div>
+      <div class="rd">点开始后原文会藏起来，只留中文提示和关键词。说出声，或者写在下面，都可以。</div>
+      <button class="retellbtn" id="retellStart">开始复述 · 60 秒</button>
+      <div class="retellpanel" id="retellPanel">
+        <div class="retelltimer" id="retellTimer">60</div>
+        <div class="retellbar"><i id="retellBarFill"></i></div>
+        <ol class="retellzh" id="retellZh"></ol>
+        <div class="retellkw" id="retellKw"></div>
+        <textarea id="retellText" placeholder="也可以把复述写在这里（可选）"></textarea>
+        <button class="retellbtn" id="retellFinish">讲完了，看原文对照</button>
+      </div>
+      <div class="retelldone" id="retellDone"></div>
+    </div>
     <div id="usageList"></div></div>
     <button class="checkin" id="checkinBtn"></button>
+  <section class="install" id="installBox">
+    <div class="t">📱 把 MinuteYou 放到桌面</div>
+    <p><b>iPhone / iPad：</b>用 Safari 打开本站，点底部「分享」按钮，再点「添加到主屏幕」。</p>
+    <p><b>安卓：</b>用 Chrome 打开本站，点右上角「⋮」菜单，再点「安装应用」或「添加到主屏幕」。</p>
+    <p>放好后桌面上就有 MinuteYou 图标，点开就像一个小应用。</p>
+  </section>
     <p class="note">有想法或问题，写信给我：<a href="mailto:bettygrande527@gmail.com" style="color:inherit">bettygrande527@gmail.com</a></p>
   </section>
 </main>
@@ -192,7 +239,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
   <p class="note">收藏保存在浏览器本地，换设备不同步。</p></div>
 </main>
 
-<footer>MinuteYou · by Kyra · 最近更新：2026-12-28<br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></footer>
+<footer>MinuteYou · by Kyra · 最近更新：2027-01-01<br><a href="mailto:bettygrande527@gmail.com" style="color:inherit;text-decoration:none">bettygrande527@gmail.com</a></footer>
 </div>
 
 <nav>
@@ -225,6 +272,7 @@ function checkins(){return store.get("km_checkins",[])}
 function streakCount(){const set=new Set(checkins());let d=new Date();if(!set.has(dayStr(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
 function renderStreak(){
  const n=streakCount(),done=checkins().includes(dayStr(new Date()));
+ const card=$("#streakCard");if(card)card.style.display=(n>0||done)?"flex":"none";
  $("#streakTitle").textContent=n>0?`🔥 已连续打卡 ${n} 天`:"今天，讲一个故事吧";
  $("#streakSub").textContent=done?"今天已经打卡啦，明天见。":(n>0?"生成一个故事，点打卡，别断。":"不用多，一分钟就够。");
  const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -235,12 +283,13 @@ function renderStreak(){
 function renderUsage(){
  $("#usageList").innerHTML=TIPS.map(t=>`<div class="tip"><b>${t[0]}</b><br>${t[1]}</div>`).join("");
 }
-renderRemain();renderStreak();renderUsage();
+renderRemain();renderStreak();renderUsage();renderReview();
 
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.mode;
   $("#inputLabel").textContent=mode==="words"?"想记住的词（几个都行）":"你想说什么";
   $("#input").placeholder=mode==="words"?"比如：sobremesa, madrugar, echar de menos":"比如：ayer 我去了一个小镇，the people were so amable，但是我不知道怎么说「我迷路了」…";
+  $("#topicChips").style.display=mode==="words"?"none":"flex";
   updateCount();
 });
 function pills(id,attr,cb){document.querySelectorAll(id+" .pill").forEach(b=>b.onclick=()=>{
@@ -265,20 +314,27 @@ $("#go").onclick=async()=>{
   showMsg("");const btn=$("#go");btn.disabled=true;btn.textContent="正在写你的故事…";
   try{
     const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({mode,lang,level,input})});
+      body:JSON.stringify({mode,lang,level,input,anonId:anonId()})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.message||"生成失败，稍后再试。");
     current={...d,input,at:Date.now()};
     bumpUsed();backView="home";renderResult(current);chime();
-    const h=store.get("km_history",[]);h.unshift(current);store.set("km_history",h.slice(0,50));
+    const h=store.get("km_history",[]);h.unshift(current);store.set("km_history",h.slice(0,50));renderReview();
   }catch(e){showMsg(e.message||"网络有点问题，稍后再试。")}
   btn.disabled=false;btn.textContent="生成一分钟故事";
 };
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderResult(d){
+  stopRetellTimer();resetRetellUI();
   $("#result").style.display="block";
   $("#rTitle").textContent=d.title||"Untitled";
-  $("#rMeta").textContent=`${d.lang==="English"?"English":"Español"} · ${d.level} · ${d.mode==="words"?"给词成故事":"混写成故事"}`;
+  $("#rMeta").textContent=`${d.lang==="English"?"English":"Español"} · ${d.level} · ${d.mode==="words"?"给词成故事":"混写成故事"}${d.isExample?" · 示例 · 不消耗生成次数":""}`;
+  const en=$("#exampleNote");
+  if(d.isExample){en.style.display="block";en.innerHTML="<b>这是示例 · 不消耗生成次数</b>它原来的混写输入是：<br>"+esc(d.input)+"<br><br>下面是 MinuteYou 把它写成的故事。看完回首页，写你自己的那一件小事。";}
+  else en.style.display="none";
+  $("#favBtn").style.display=d.isExample?"none":"";
+  $("#checkinBtn").style.display=d.isExample?"none":"";
+  $("#installBox").style.display=d.isExample?"none":"";
   const sents=d.sentences||[];const paras=[];
   for(let i=0;i<sents.length;i+=4)paras.push(sents.slice(i,i+4).map((x,j)=>`<span class="asent" data-i="${i+j}">${esc(x.text)}</span>`).join(" "));
   $("#rArticle").innerHTML=paras.map(t=>`<p>${t}</p>`).join("");
@@ -339,12 +395,146 @@ function renderList(el,items,kind){
   });
 }
 function switchView(v){
+  stopRetellTimer();resetRetellUI();
   document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
   $("#view-"+v).classList.add("on");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
   if(v==="history")renderList($("#historyList"),store.get("km_history",[]),"history");
   if(v==="fav")renderList($("#favList"),store.get("km_fav",[]),"fav");
+  if(v==="home"){renderStreak();renderReview();}
   window.scrollTo(0,0);
+}
+
+
+// ---- 匿名统计（只记事件，不记故事内容）----
+const TRACK_URL="https://kira-minute.bettygrande527.workers.dev/track";
+function anonId(){
+  let id=store.get("km_anon","");
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():"a"+Date.now()+Math.random().toString(36).slice(2));store.set("km_anon",id);}
+  return id;
+}
+function track(event,extra){
+  try{fetch(TRACK_URL,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+    body:JSON.stringify({event,anonId:anonId(),...(extra||{})})}).catch(()=>{});}catch(e){}
+}
+function trackVisit(){
+  try{if(sessionStorage.getItem("km_visited"))return;sessionStorage.setItem("km_visited","1");}catch(e){}
+  track("visit");
+}
+
+// ---- 示例故事（预置，不消耗次数、不进历史）----
+const EXAMPLE={
+  isExample:true,lang:"Spanish",level:"A2",mode:"story",at:0,
+  title:"Un huevo de pato salado",
+  input:"今天早上 abuela 给我煮了一个咸鸭蛋，我本来想说好吃，但是好吃太空了。蛋黄是橙红色的，筷子一戳，油就慢慢流出来，配白粥刚刚好。外婆说，好吃的东西不用夸，看看就知道了。",
+  sentences:[
+    {text:"Esta mañana, mi abuela me coció un huevo de pato salado para desayunar.",zh:"今天早上，外婆给我煮了一个咸鸭蛋当早餐。",expressions:[{phrase:"para desayunar",meaning:"当早餐吃",note:"para + 动词原形，表示用途"}]},
+    {text:"Yo quería decir que estaba rico, pero la palabra se me quedaba corta.",zh:"我想说它好吃，但这个词一下子显得太空了。",expressions:[{phrase:"se me quedaba corta",meaning:"显得不够用、太单薄",note:"quedarse corto 是很地道的说法"}]},
+    {text:"La yema era de un naranja intenso, casi rojo.",zh:"蛋黄是浓浓的橙色，几乎发红。",expressions:[{phrase:"de un naranja intenso",meaning:"浓橙色的",note:"de + 颜色，表示「……色的」"}]},
+    {text:"Al pincharla con los palillos, el aceite empezó a salir despacio.",zh:"筷子一戳，油就慢慢流了出来。",expressions:[{phrase:"al pincharla",meaning:"一戳它的时候",note:"al + 动词原形 = 一……就……"}]},
+    {text:"Brillaba en el plato, y solo de mirarlo ya me entraba hambre.",zh:"它在盘子里发亮，光看着就饿了。",expressions:[{phrase:"solo de mirarlo",meaning:"光是看着它",note:"solo de + 动词原形，强调「光……就」"}]},
+    {text:"Con un tazón de arroz blanco, el sabor era justo, ni salado ni soso.",zh:"配一碗白粥，味道刚刚好，不咸也不淡。",expressions:[{phrase:"ni salado ni soso",meaning:"不咸也不淡",note:"ni... ni... = 既不……也不……"}]},
+    {text:"Mi abuela se rió y me dijo: «Lo bueno no hace falta decirlo».",zh:"外婆笑了，说：「好东西不用说出来。」",expressions:[{phrase:"no hace falta",meaning:"不用、没必要",note:"口语里比 no es necesario 自然得多"}]},
+    {text:"«Se ve en la cara de quien lo come».",zh:"「看吃的人的脸就知道了。」",expressions:[{phrase:"se ve en la cara",meaning:"从脸上看得出来",note:"se ve = 看得出来"}]}
+  ],
+  keywords:[
+    {word:"la yema",meaning:"蛋黄",example:"La yema es de un naranja intenso."},
+    {word:"pinchar",meaning:"戳、扎",example:"Pincha el huevo con los palillos."},
+    {word:"despacio",meaning:"慢慢地",example:"El aceite sale despacio."},
+    {word:"justo",meaning:"刚刚好",example:"El sabor es justo."},
+    {word:"soso",meaning:"淡的、没味道的",example:"La sopa está un poco sosa."},
+    {word:"hacer falta",meaning:"需要、必要",example:"No hace falta decirlo."}
+  ]
+};
+$("#exampleBtn").onclick=()=>{
+  current=EXAMPLE;backView="home";renderResult(EXAMPLE);track("example_view");
+};
+
+// ---- 选题提示 ----
+const TOPICS=[
+ ["今天最累的一刻","今天最累的一刻是______。当时我的身体是______（腿酸 / 眼睛发涩 / 脑子转不动），我心里只想______。后来______，我才慢慢缓过来。那一刻我发现______。"],
+ ["一件想讲给朋友听的小事","最近发生了一件小事，我一直想讲给朋友听。那天______，我本来以为______，结果______。最让我意外的是______。现在想起来，我觉得______。"],
+ ["想对某人说的话","有句话我一直想对______说，但没说出口。那天______，他/她______，我当时______。其实我想说的是______，因为______。如果现在能说，我会______。"],
+ ["一次尴尬或迷路","有一次我特别尴尬 / 迷路了。当时我在______，周围______，我发现______。我试着______，可是______。最后______，现在想想还觉得______。"],
+ ["最近学会的东西","最近我学会了______。一开始我总是______，卡在______。后来我发现______，慢慢就能______了。学会之后，我第一次______，感觉______。"]
+];
+$("#topicChips").innerHTML=TOPICS.map((t,i)=>`<button class="chip" data-topic="${i}">${t[0]}</button>`).join("");
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+  const ta=$("#input"),scaffold=TOPICS[+b.dataset.topic][1];
+  ta.value=ta.value.trim()?ta.value.replace(/\s+$/,"")+"\n\n"+scaffold:scaffold;
+  updateCount();ta.focus();
+});
+
+// ---- 复述练习（第三步 · 调取的速度）----
+let retellTimer=null,retellLeft=60;
+function stopRetellTimer(){if(retellTimer){clearInterval(retellTimer);retellTimer=null;}}
+function resetRetellUI(){
+  const panel=$("#retellPanel"),start=$("#retellStart"),done=$("#retellDone");
+  if(panel)panel.style.display="none";
+  if(start)start.style.display="";
+  if(done)done.style.display="none";
+  ["#rArticle","#rKeywords","#kwLabel"].forEach(sel=>{const el=$(sel);if(el)el.style.display="";});
+  const bd=document.querySelector(".breakdown");if(bd)bd.style.display="";
+  const en=$("#exampleNote");if(en&&current&&current.isExample)en.style.display="block";
+}
+function retells(){return store.get("km_retells",[])}
+function startRetell(){
+  if(!current)return;
+  ["#rArticle","#rKeywords","#kwLabel","#exampleNote"].forEach(sel=>{const el=$(sel);if(el)el.style.display="none";});
+  const bd=document.querySelector(".breakdown");if(bd)bd.style.display="none";
+  $("#retellStart").style.display="none";
+  $("#retellDone").style.display="none";
+  $("#retellPanel").style.display="block";
+  $("#retellZh").innerHTML=(current.sentences||[]).map(s=>`<li>${esc(s.zh)}</li>`).join("");
+  $("#retellKw").innerHTML="关键词提示："+(current.keywords||[]).map(k=>`<b>${esc(k.word)}</b>`).join("");
+  $("#retellText").value="";
+  retellLeft=60;paintRetellTimer();
+  stopRetellTimer();
+  retellTimer=setInterval(()=>{
+    retellLeft--;paintRetellTimer();
+    if(retellLeft<=0)finishRetell(true);
+  },1000);
+  $("#retellBox").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function paintRetellTimer(){
+  $("#retellTimer").textContent=Math.max(0,retellLeft);
+  $("#retellBarFill").style.width=(Math.max(0,retellLeft)/60*100)+"%";
+}
+function finishRetell(timeUp){
+  stopRetellTimer();
+  resetRetellUI();
+  const done=$("#retellDone");done.style.display="block";
+  if(current&&current.isExample){
+    done.textContent="示例复述完成。回首页写你自己的故事，生成之后也这样练一分钟。";
+    return;
+  }
+  if(current){
+    const list=retells();list.unshift({storyAt:current.at,date:today(),at:Date.now()});
+    store.set("km_retells",list.slice(0,100));
+    const c=checkins();if(!c.includes(today())){c.push(today());store.set("km_checkins",c);}
+    renderStreak();renderReview();chime();
+    track("retell_done",{lang:current.lang==="English"?"en":"es",level:current.level,mode:current.mode});
+  }
+  done.textContent=(timeUp?"时间到。":"讲完了。")+"对照上面的原文看看：卡住的地方，就是你真正要学的地方。今天已打卡 ✓";
+}
+$("#retellStart").onclick=startRetell;
+$("#retellFinish").onclick=()=>finishRetell(false);
+
+// ---- 首页：先复述昨天的故事 ----
+function pendingReview(){
+  const doneToday=new Set(retells().filter(r=>r.date===today()).map(r=>r.storyAt));
+  return store.get("km_history",[]).find(d=>d.at&&dayStr(new Date(d.at))<today()&&!doneToday.has(d.at))||null;
+}
+function renderReview(){
+  const card=$("#reviewCard");if(!card)return;
+  const item=pendingReview();
+  if(!item){card.style.display="none";return;}
+  card.style.display="block";
+  $("#reviewDesc").textContent=`《${item.title||"Untitled"}》还等着你。先合上原文复述一分钟，再写今天的新故事——调取的速度，就是这样练出来的。`;
+  $("#reviewBtn").onclick=()=>{
+    current=item;backView="home";renderResult(item);
+    setTimeout(()=>$("#retellBox").scrollIntoView({behavior:"smooth",block:"start"}),60);
+  };
 }
 
 // ---- 点击音效（Web Audio 合成，仿 iPhone 锁屏/解锁：软闷的机械 click-thock，无外部文件）----
@@ -399,6 +589,7 @@ document.addEventListener("click",e=>{
 },true);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 $("#backBtn").onclick=()=>switchView(backView);
+trackVisit();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
