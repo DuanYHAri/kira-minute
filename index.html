@@ -313,8 +313,16 @@ $("#go").onclick=async()=>{
   const waitTimers=[setTimeout(()=>{if(btn.disabled)btn.textContent="写好了大半，正在逐句拆解…"},6000),
     setTimeout(()=>{if(btn.disabled)btn.textContent="快好了，再等几秒…"},14000)];
   try{
-    const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({mode,lang,level,input,anonId:anonId()})});
+    const ctrl=new AbortController();
+    const killTimer=setTimeout(()=>ctrl.abort(),45000);
+    let r;
+    try{
+      r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+        body:JSON.stringify({mode,lang,level,input,anonId:anonId()})});
+    }catch(e){
+      if(e.name==="AbortError")throw new Error("这次等太久了，可能是网络卡住了。你的次数没扣，刷新页面再点一次生成。");
+      throw new Error("网络连不上生成服务。你的次数没扣，检查一下网络（或关掉 VPN）再试。");
+    }finally{clearTimeout(killTimer)}
     const d=await r.json();
     if(!r.ok)throw new Error(d.message||"生成失败，稍后再试。");
     current={...d,input,at:Date.now()};
