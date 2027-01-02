@@ -310,11 +310,11 @@ $("#go").onclick=async()=>{
   if(mode!=="words"&&input.length<100)return showMsg(`混写模式至少写 100 个字，把你的故事讲完整一点再生成（现在 ${input.length} 字，还差 ${100-input.length} 字）。`);
   if(usedToday()>=3)return showMsg("今天的 3 次用完啦，明天再来。");
   showMsg("");const btn=$("#go");btn.disabled=true;btn.textContent="正在写你的故事…";
-  const waitTimers=[setTimeout(()=>{if(btn.disabled)btn.textContent="写好了大半，正在逐句拆解…"},6000),
-    setTimeout(()=>{if(btn.disabled)btn.textContent="快好了，再等几秒…"},14000)];
+  const waitTimers=[setTimeout(()=>{if(btn.disabled)btn.textContent="写好了大半，正在逐句拆解…"},5000),
+    setTimeout(()=>{if(btn.disabled)btn.textContent="快好了，再等几秒…"},10000)];
   try{
     const ctrl=new AbortController();
-    const killTimer=setTimeout(()=>ctrl.abort(),45000);
+    const killTimer=setTimeout(()=>ctrl.abort(),15000);
     let r;
     try{
       r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
