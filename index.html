@@ -298,7 +298,7 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
 function pills(id,attr,cb){document.querySelectorAll(id+" .pill").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(id+" .pill").forEach(x=>x.classList.remove("on"));b.classList.add("on");cb(b.dataset[attr]);});}
 pills("#langs","lang",v=>lang=v); pills("#levels","level",v=>level=v);
-function effCount(t){const words=t.match(/[A-Za-zÀ-ÖØ-öø-ÿ']+/g)||[];const rest=t.replace(/[A-Za-zÀ-ÖØ-öø-ÿ']+/g,"").replace(/[\s\p{P}\p{S}]/gu,"");return rest.length+words.length*2}
+function effCount(t){const words=t.match(/[A-Za-zÀ-ÖØ-öø-ÿ']+/g)||[];const rest=t.replace(/[A-Za-zÀ-ÖØ-öø-ÿ']+/g,"").replace(/[\s\p{P}\p{S}]/gu,"");return rest.length+words.length}
 function updateCount(){
   const n=effCount($("#input").value);
   $("#cnt").textContent=n;
@@ -314,7 +314,7 @@ $("#go").onclick=async()=>{
   const input=$("#input").value.trim();
   if(!input)return showMsg("先写点什么吧，混着写也行。");
   const eff=effCount(input);
-  if(mode!=="words"&&eff<100)return showMsg(`混写模式至少写 100 个字（中文按字、英文/西语一词算 2 字，标点和空格不算），把你的故事讲完整一点再生成（现在 ${eff} 字，还差 ${100-eff} 字）。`);
+  if(mode!=="words"&&eff<100)return showMsg(`混写模式至少写 100 个字（中文按字、英文/西语按词算，标点和空格不算），把你的故事讲完整一点再生成（现在 ${eff} 字，还差 ${100-eff} 字）。`);
   if(usedToday()>=3)return showMsg("今天的 3 次用完啦，明天再来。");
   showMsg("");const btn=$("#go");btn.disabled=true;btn.textContent="正在写你的故事…";
   const waitTimers=[setTimeout(()=>{if(btn.disabled)btn.textContent="写好了大半，正在逐句拆解…"},5000),
