@@ -253,8 +253,12 @@ const $ = s => document.querySelector(s);
 let mode="story", lang="es", level="A2", current=null, backView="home";
 const today=()=>dayStr(new Date());
 const store={
-  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
-  set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));
+    if(v==null)return d;
+    if(Array.isArray(d)&&!Array.isArray(v))return d;
+    if(d&&typeof d==="object"&&!Array.isArray(d)&&(typeof v!=="object"||Array.isArray(v)))return d;
+    return v}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){/* storage full/private mode: never break the story */}}
 };
 function usedToday(){const u=store.get("km_used",{});return u[today()]||0}
 function bumpUsed(){const u=store.get("km_used",{});u[today()]=(u[today()]||0)+1;store.set("km_used",u);renderRemain()}
@@ -317,18 +321,19 @@ $("#go").onclick=async()=>{
   try{
     const ctrl=new AbortController();
     const killTimer=setTimeout(()=>ctrl.abort(),15000);
-    let r;
+    let r,d;
     try{
       r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
         body:JSON.stringify({mode,lang,level,input,anonId:anonId()})});
+      d=await r.json().catch(()=>null);
     }catch(e){
       if(e.name==="AbortError")throw new Error("这次等太久了，可能是网络卡住了。你的次数没扣，刷新页面再点一次生成。");
       throw new Error("网络连不上生成服务。你的次数没扣，检查一下网络（或关掉 VPN）再试。");
     }finally{clearTimeout(killTimer)}
-    const d=await r.json();
+    if(!d)throw new Error("生成服务暂时有点问题，次数没扣，稍后再试一次。");
     if(!r.ok)throw new Error(d.message||"生成失败，稍后再试。");
     current={...d,input,at:Date.now()};
-    bumpUsed();backView="home";renderResult(current);
+    backView="home";renderResult(current);bumpUsed();
     const h=store.get("km_history",[]);h.unshift(current);store.set("km_history",h.slice(0,50));renderReview();
   }catch(e){showMsg(e.message||"网络有点问题，稍后再试。")}
   waitTimers.forEach(clearTimeout);
@@ -363,7 +368,7 @@ function isFav(at){return store.get("km_fav",[]).some(x=>x.at===at)}
 function toggleFav(item){
   let f=store.get("km_fav",[]);
   if(f.some(x=>x.at===item.at)){f=f.filter(x=>x.at!==item.at);store.set("km_fav",f);return false}
-  f.unshift(item);store.set("km_fav",f);return true;
+  f.unshift(item);store.set("km_fav",f.slice(0,100));return true;
 }
 function syncFavBtn(){
   const b=$("#favBtn");if(!b||!current)return;
