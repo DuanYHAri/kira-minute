@@ -119,7 +119,6 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 .retellzh{font-size:15px;line-height:1.9;padding-left:20px}
 .retellkw{margin:12px 0;font-size:13px;color:var(--gray);line-height:1.9}
 .retellkw b{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--ink);font-weight:600;margin-right:4px}
-#retellText{min-height:80px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .retelldone{display:none;font-size:14px;line-height:1.8;margin-top:10px}
 </style>
 </head>
@@ -205,14 +204,13 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
     <p class="step"><span class="sd">故事写好了，剩下的交给你：开口那一秒，能把词用出来，才算你的。先在这里复述一遍，再挑一个方法继续练。</span></p>
     <div class="retell" id="retellBox">
       <div class="rt">合上原文，复述一分钟</div>
-      <div class="rd">点开始后原文会藏起来，只留中文提示和关键词。说出声，或者写在下面，都可以。</div>
+      <div class="rd">点开始后原文会藏起来，只留中文提示和关键词。直接开口说出声，讲满一分钟。</div>
       <button class="retellbtn" id="retellStart">开始复述 · 60 秒</button>
       <div class="retellpanel" id="retellPanel">
         <div class="retelltimer" id="retellTimer">60</div>
         <div class="retellbar"><i id="retellBarFill"></i></div>
         <ol class="retellzh" id="retellZh"></ol>
         <div class="retellkw" id="retellKw"></div>
-        <textarea id="retellText" placeholder="也可以把复述写在这里（可选）"></textarea>
         <button class="retellbtn" id="retellFinish">讲完了，看原文对照</button>
       </div>
       <div class="retelldone" id="retellDone"></div>
@@ -490,7 +488,6 @@ function startRetell(){
   $("#retellPanel").style.display="block";
   $("#retellZh").innerHTML=(current.sentences||[]).map(s=>`<li>${esc(s.zh)}</li>`).join("");
   $("#retellKw").innerHTML="关键词提示："+(current.keywords||[]).map(k=>`<b>${esc(k.word)}</b>`).join("");
-  $("#retellText").value="";
   retellLeft=60;paintRetellTimer();
   stopRetellTimer();
   retellTimer=setInterval(()=>{
