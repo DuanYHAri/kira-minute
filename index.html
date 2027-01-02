@@ -69,6 +69,7 @@ textarea::placeholder{color:#c7c7c7}
 .item .mm{font-size:12px;color:var(--gray);margin-top:4px}
 .empty{color:var(--gray);font-size:14px;padding:16px 0;line-height:1.7}
 .note{font-size:12px;color:var(--gray);line-height:1.8;margin-top:10px}
+.hl{background:#ffe98a;color:#111;font-weight:700;padding:0 4px;border-radius:3px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:none;border:0;font-size:12px;color:var(--gray);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button.on{color:var(--ink);font-weight:600}
@@ -229,7 +230,7 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <main id="view-history" class="view">
   <div class="section"><div class="label">历史记录</div><div id="historyList"></div>
-  <p class="note">历史和收藏保存在你这台设备的浏览器本地。换设备（手机 / 平板 / 电脑）数据不同步，清浏览器缓存也会丢失；不换设备的话，本地数据一直在。</p></div>
+  <p class="note"><mark class="hl">不换设备的话，本地数据一直在。</mark>历史和收藏保存在你这台设备的浏览器本地；换设备（手机 / 平板 / 电脑）数据不同步，清浏览器缓存也会丢失。</p></div>
 </main>
 
 <main id="view-fav" class="view">
